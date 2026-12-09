@@ -34,3 +34,7 @@
 /* Pouces : seul le 👎 reste, pour ne noter que ce qui ne va pas.
    Pour remettre le 👍, supprimez la ligne ci-dessous. */
 .eval-group .eval-btn--positif{display:none!important}
+
+.lib__it{border:1px solid var(--line);border-radius:var(--radius-s);padding:8px 10px;margin:6px 0}
+.lib__it summary{font-weight:700;cursor:pointer}
+#lib h4{margin:12px 0 4px;color:var(--ink)}

@@ -1,7 +1,7 @@
 /* Préparation de séance — Carnet EPS (bibliothèque + créateur). */
 (function(){
 "use strict";
-const ROLES=[["echauffement","Échauffement"],["reference","Situation de référence"],["remediation","Remédiation"],["evolution","Évolution"],["retour","Retour au calme"]];
+const ROLES=[["echauffement","Échauffement"],["reference","Situation de référence"],["atelier","Atelier"],["remediation","Remédiation"],["evolution","Évolution"],["retour","Retour au calme"]];
 const LS="eps_plans",LP="eps_sit_perso";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -34,25 +34,34 @@ function render(){
   $("prepa-total").textContent=plan.length?`(${total} min)`:"";
   const mine=jget(LP,[]).filter(s=>s.a===ap||s.a==="*");
   $("n-list").innerHTML=mine.length?"<b>Mes situations</b>"+mine.map(s=>`<div class="mine"><span>${esc(s.t)} (${label(s.r)})</span><button type="button" data-del="${esc(sid(s))}">✕</button></div>`).join(""):"";
-  paint();
+  fillLib();paint();
 }
 
+function fillLib(){
+  const mine=new Set(jget(LP,[]).map(sid));
+  const h=ROLES.map(([r,l])=>{const p=pool(r);return p.length?`<h4>${l}</h4>`+p.map(s=>`<details class="lib__it"><summary>${esc(s.t)} (${s.d} min${mine.has(sid(s))?", la mienne":""}${s.a==="*"?", toutes APSA":""})</summary><p>${esc(s.b)}</p><p><b>Réussite :</b> ${esc(s.c)}</p></details>`).join(""):"";}).join("");
+  const t=allSeances().map(x=>`<li>${esc(x.nom)} (${x.blocs.length} blocs)</li>`).join("");
+  $("lib").innerHTML=(h||"<p>Aucune situation pour cette APSA.</p>")+(t?"<h4>Séances types</h4><ul>"+t+"</ul>":"");
+}
+const allSeances=()=>(window.SEANCES||[]).concat(jget("eps_seances_types",[])).filter(x=>x.a===ap);
+function fillTpl(){const l=allSeances();$("prepa-tpl").innerHTML=l.map((x,i)=>`<option value="${i}">${esc(x.nom)}</option>`).join("");$("prepa-tplbar").classList.toggle("hidden",!l.length);}
 function load(){
   const c=$("sel-classe").value;ap=$("sel-apsa").value;
   if(!c||!ap)return;
   stop();key=c+"|"+ap;
   const saved=jget(LS,{})[key];
   plan=(saved&&saved.every(b=>b.id)?saved:ROLES.map(r=>{const l=pool(r[0]);return l[0]?{id:sid(l[0]),r:r[0]}:null;}).filter(Boolean)).filter(b=>find(b.id)).map(b=>({...b,tip:""}));
-  render();
+  render();fillTpl();
 }
 
 function init(){
   const anchor=$("eleves-list").closest("section"),opt=ROLES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join("");
   const card=document.createElement("section");card.className="card";
   card.innerHTML=`<h2 class="card__title">Plan de séance <span class="card__count" id="prepa-total"></span></h2>
-  <div class="prepa__bar"><button type="button" id="prepa-reset">Nouveau plan</button><button type="button" id="prepa-copy">Copier dans le contenu réel</button></div>
+  <div class="prepa__bar"><button type="button" id="prepa-reset">Nouveau plan</button><button type="button" id="prepa-copy">Copier dans le contenu réel</button><button type="button" id="prepa-savetpl">Enregistrer comme séance type</button></div><div class="prepa__bar" id="prepa-tplbar"><select id="prepa-tpl"></select><button type="button" id="prepa-load">Charger cette séance</button></div>
   <div id="prepa-blocs"></div>
   <div class="prepa__bar"><select id="prepa-role">${opt}</select><button type="button" id="prepa-add">+ Ajouter un bloc</button></div>
+  <details class="prepa__new"><summary>Voir ma bibliothèque</summary><div id="lib"></div></details>
   <details class="prepa__new"><summary>Créer ma situation</summary>
   <select id="n-role">${opt}</select><input id="n-t" placeholder="Titre"><input id="n-d" type="number" min="1" placeholder="Durée (min)">
   <textarea id="n-b" rows="3" placeholder="But et consigne"></textarea><input id="n-c" placeholder="Critère de réussite"><input id="n-m" placeholder="Matériel">
@@ -96,6 +105,14 @@ function init(){
     const z=$("zone-libre");
     const txt=plan.map((b,n)=>{const s=cur(n);return `${label(b.r)} (${s.d} min) : ${s.t} — ${s.b}`;}).join("\n");
     z.value=(z.value?z.value+"\n":"")+txt;
+  });
+  $("prepa-load").addEventListener("click",()=>{
+    const x=allSeances()[+$("prepa-tpl").value];if(!x)return;
+    stop();plan=x.blocs.map(find).filter(Boolean).map(y=>({id:sid(y),r:y.r,tip:""}));persist();render();
+  });
+  $("prepa-savetpl").addEventListener("click",()=>{
+    if(!key||!plan.length)return;const nom=prompt("Nom de cette séance type :");if(!nom||!nom.trim())return;
+    const m=jget("eps_seances_types",[]);m.push({a:ap,nom:nom.trim(),blocs:plan.map(b=>b.id)});jset("eps_seances_types",m);fillTpl();
   });
   $("sel-classe").addEventListener("change",load);
   $("sel-apsa").addEventListener("change",load);
