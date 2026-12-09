@@ -4,13 +4,16 @@
    cache-first avec repli réseau, pour un fonctionnement 100% hors-ligne
    une fois la première visite effectuée.
    ========================================================================== */
-const CACHE_NAME = "carnet-eps-v7";
+const CACHE_NAME = "carnet-eps-v9";
 
 const APP_SHELL = [
   "./",
   "./index.html",
   "./style.css",
+  "./prepa.css",
   "./app.js",
+  "./situations.js",
+  "./prepa.js",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -52,7 +55,6 @@ self.addEventListener("fetch", (event) => {
       if (cached) return cached;
       return fetch(req)
         .then((res) => {
-          // Met en cache les nouvelles ressources récupérées avec succès
           if (res && res.status === 200) {
             const resClone = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
@@ -60,7 +62,6 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() => {
-          // Repli : pour une navigation, renvoyer la page principale du cache
           if (req.mode === "navigate") {
             return caches.match("./index.html");
           }

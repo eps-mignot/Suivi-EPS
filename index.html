@@ -9,6 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="prepa.css">
 </head>
 <body>
 
@@ -30,9 +31,6 @@
 
 <main id="app">
 
-<!-- ============================================================ -->
-<!-- ECRAN 1 : SEANCE COMPLETE                                     -->
-<!-- ============================================================ -->
 <section id="ecran-seance" class="screen is-visible">
 
   <div class="board">
@@ -67,14 +65,11 @@
 
   <div id="seance-body" class="seance-body hidden">
 
-    <!-- Rappel automatique de la note "bilan à chaud / prévisions" laissée
-         lors de la dernière séance pour cette classe + cette APSA -->
     <div id="rappel-precedente" class="rappel-box hidden">
       <div class="rappel-box__label">📌 Notes de la séance précédente (<span id="rappel-date"></span>)</div>
       <div id="rappel-texte" class="rappel-box__text"></div>
     </div>
 
-    <!-- Liste des eleves -->
     <section class="card">
       <h2 class="card__title">Élèves <span class="card__count" id="eleves-count"></span></h2>
       <div class="eleves-legend">
@@ -85,7 +80,6 @@
       <ul class="eleves-list" id="eleves-list"></ul>
     </section>
 
-    <!-- Zone libre -->
     <section class="card">
       <h2 class="card__title">Contenu réel de la séance</h2>
       <textarea id="zone-libre" rows="6" placeholder="Ce qui a réellement été fait pendant la séance : échauffement, situations, consignes, régulations..."></textarea>
@@ -94,7 +88,6 @@
       <textarea id="notes-suite" rows="4" placeholder="À chaud : comment ça s'est passé (comportement, attitude), ce qui est prévu ou à adapter pour la prochaine séance..."></textarea>
     </section>
 
-    <!-- Criteres globaux -->
     <section class="card">
       <h2 class="card__title">Critères globaux</h2>
       <div class="board__row">
@@ -134,9 +127,6 @@
 
 </section>
 
-<!-- ============================================================ -->
-<!-- ECRAN 2 : BILANS & HISTORIQUE                                 -->
-<!-- ============================================================ -->
 <section id="ecran-bilans" class="screen">
 
   <div class="board">
@@ -197,7 +187,6 @@
 
 </main>
 
-<!-- Modal gestion classes / eleves -->
 <div class="modal-backdrop" id="modal-classes-backdrop">
   <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="modal-classes-title">
     <h3 id="modal-classes-title">Gérer les classes et les élèves</h3>
@@ -221,7 +210,6 @@
   </div>
 </div>
 
-<!-- Modal gestion APSA -->
 <div class="modal-backdrop" id="modal-apsa-backdrop">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-apsa-title">
     <h3 id="modal-apsa-title">Gérer les APSA</h3>
@@ -233,7 +221,6 @@
   </div>
 </div>
 
-<!-- Modal detail seance (historique) -->
 <div class="modal-backdrop" id="modal-seance-backdrop">
   <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="modal-seance-title">
     <h3 id="modal-seance-title">Détail de la séance</h3>
@@ -248,5 +235,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="app.js"></script>
+<script src="situations.js"></script>
+<script src="prepa.js"></script>
 </body>
 </html>

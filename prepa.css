@@ -1,0 +1,36 @@
+/* Plan de séance — utilise les variables de style.css */
+.prepa__bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.prepa__bar select{flex:1 1 180px;width:auto}
+.prepa__bar button,.bloc__btns button,.prepa__new button{
+  appearance:none;cursor:pointer;min-height:48px;padding:0 16px;
+  border-radius:var(--radius-m);border:2px solid var(--line);
+  background:var(--surface);color:var(--ink);font-weight:800;font-size:.95rem;
+  transition:transform .06s ease,border-color .15s ease}
+.prepa__bar button:active,.bloc__btns button:active,.prepa__new button:active{transform:scale(.97)}
+.prepa__bar button:hover,.bloc__btns button:hover,.prepa__new button:hover{border-color:var(--accent)}
+#n-save{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.bloc{border:1px solid var(--line);border-left:6px solid var(--accent);background:var(--surface);
+  border-radius:var(--radius-m);padding:12px 14px;margin:10px 0;box-shadow:var(--shadow)}
+.bloc__head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;
+  font-size:.78rem;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.03em}
+.bloc select{font-weight:800;margin-bottom:6px}
+.bloc p{margin:6px 0;line-height:1.45}
+.bloc__m{color:var(--text-soft);font-size:.88rem}
+.bloc__tip{background:var(--ink);color:#fff;padding:10px 12px;border-radius:var(--radius-s)}
+.bloc__btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bloc__btns button.is-run{background:var(--accent);border-color:var(--accent);color:#fff}
+.bloc__btns button[data-a=del]{color:var(--absent)}
+
+.prepa__new{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+.prepa__new summary{font-weight:800;cursor:pointer;padding:8px 0}
+.prepa__new>*:not(summary){display:block;width:100%;margin:8px 0}
+.prepa__new input:not([type=checkbox]){border:2px solid var(--line);border-radius:var(--radius-s);padding:12px;font-size:1rem}
+.prepa__chk{display:flex!important;align-items:center;gap:8px;font-weight:700;color:var(--text-soft)}
+.prepa__chk input{width:auto}
+.mine{display:flex;justify-content:space-between;align-items:center;margin:6px 0;font-size:.9rem}
+.mine button{min-height:36px!important;padding:0 10px!important;color:var(--absent)}
+
+/* Pouces : seul le 👎 reste, pour ne noter que ce qui ne va pas.
+   Pour remettre le 👍, supprimez la ligne ci-dessous. */
+.eval-group .eval-btn--positif{display:none!important}
