@@ -4,7 +4,7 @@
    cache-first avec repli réseau, pour un fonctionnement 100% hors-ligne
    une fois la première visite effectuée.
    ========================================================================== */
-const CACHE_NAME = "carnet-eps-v12";
+const CACHE_NAME = "carnet-eps-v13";
 
 const APP_SHELL = [
   "./",
@@ -14,6 +14,7 @@ const APP_SHELL = [
   "./app.js",
   "./situations.js",
   "./prepa.js",
+  "./brouillon.js",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
