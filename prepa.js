@@ -45,6 +45,30 @@ function fillLib(){
 }
 const allSeances=()=>(window.SEANCES||[]).concat(jget("eps_seances_types",[])).filter(x=>x.a===ap);
 function fillTpl(){const l=allSeances();$("prepa-tpl").innerHTML=l.map((x,i)=>`<option value="${i}">${esc(x.nom)}</option>`).join("");$("prepa-tplbar").classList.toggle("hidden",!l.length);}
+function exportLib(){
+  const data={app:"carnet-eps-biblio",version:1,exportedAt:new Date().toISOString(),situations:jget(LP,[]),seances:jget("eps_seances_types",[]),plans:jget(LS,{})};
+  const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=u;a.download="carnet-eps-bibliotheque-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);
+}
+function importLib(file){
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(String(r.result));if(!d||d.app!=="carnet-eps-biblio")throw 0;
+    const sit=jget(LP,[]),ids=new Set(sit.map(sid));let ns=0,nt=0,np=0;
+    (d.situations||[]).forEach(x=>{if(x&&x.t&&x.r&&x.a&&!ids.has(sid(x))&&!(window.SITUATIONS||[]).some(y=>sid(y)===sid(x))){sit.push(x);ids.add(sid(x));ns++;}});
+    jset(LP,sit);
+    const tp=jget("eps_seances_types",[]);
+    (d.seances||[]).forEach(x=>{if(x&&x.nom&&!tp.some(y=>y.a===x.a&&y.nom===x.nom)){tp.push(x);nt++;}});
+    jset("eps_seances_types",tp);
+    const pl=jget(LS,{});
+    Object.entries(d.plans||{}).forEach(([k,v])=>{if(!pl[k]){pl[k]=v;np++;}});
+    jset(LS,pl);
+    alert(`Import terminé :\n• ${ns} situation(s) ajoutée(s)\n• ${nt} séance(s) type ajoutée(s)\n• ${np} plan(s) ajouté(s)`);
+    load();
+  }catch(e){alert("Ce fichier n'est pas une sauvegarde de bibliothèque Carnet EPS valide.");}};
+  r.readAsText(file,"UTF-8");
+}
 function load(){
   const c=$("sel-classe").value;ap=$("sel-apsa").value;
   if(!c||!ap)return;
@@ -67,7 +91,8 @@ function init(){
   <textarea id="n-b" rows="3" placeholder="But et consigne"></textarea><input id="n-c" placeholder="Critère de réussite"><input id="n-m" placeholder="Matériel">
   <input id="n-s" placeholder="Pour simplifier"><input id="n-p" placeholder="Pour complexifier">
   <label class="prepa__chk"><input type="checkbox" id="n-all"> Valable pour toutes les APSA</label>
-  <button type="button" id="n-save">Enregistrer et ajouter au plan</button><div id="n-list"></div></details>`;
+  <button type="button" id="n-save">Enregistrer et ajouter au plan</button><div id="n-list"></div></details>
+  <details class="prepa__new"><summary>Sauvegarder ma bibliothèque</summary><button type="button" id="lib-export">Exporter ma bibliothèque</button><button type="button" id="lib-import-btn">Importer une bibliothèque</button><input type="file" id="lib-import" class="hidden" accept=".json,application/json"></details>`;
   anchor.parentNode.insertBefore(card,anchor);
   const box=$("prepa-blocs");
   box.addEventListener("click",e=>{
@@ -114,6 +139,9 @@ function init(){
     if(!key||!plan.length)return;const nom=prompt("Nom de cette séance type :");if(!nom||!nom.trim())return;
     const m=jget("eps_seances_types",[]);m.push({a:ap,nom:nom.trim(),blocs:plan.map(b=>b.id)});jset("eps_seances_types",m);fillTpl();
   });
+  $("lib-export").addEventListener("click",exportLib);
+  $("lib-import-btn").addEventListener("click",()=>$("lib-import").click());
+  $("lib-import").addEventListener("change",e=>{const f=e.target.files[0];if(f)importLib(f);e.target.value="";});
   $("sel-classe").addEventListener("change",load);
   $("sel-apsa").addEventListener("change",load);
 }
